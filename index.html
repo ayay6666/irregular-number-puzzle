@@ -79,8 +79,6 @@ h2{font-size:21px;letter-spacing:.025em;line-height:1.2;margin:0;font-weight:900
 .tools{display:flex;gap:8px}
 .tools button{min-height:44px;font-size:14px}
 .tools .soft{flex:1}
-#rotate{flex:1.6}
-#rotate:disabled{background:#eee7f4;border-color:#eee7f4;color:#6a5978}
 .board-controls .status{margin-top:8px}
 .soft,.icon-button{background:#f8f3fb;border:1px solid #ebdff3;color:#68468a;padding:8px 10px;min-height:34px}
 .soft svg,.icon-button svg,.quiet svg{width:16px;height:16px}
@@ -102,8 +100,10 @@ h2{font-size:21px;letter-spacing:.025em;line-height:1.2;margin:0;font-weight:900
 .piece-check{position:absolute;top:6px;right:6px;width:15px;height:15px;color:#7043a0}
 .mini{display:grid;grid-template-columns:repeat(var(--w),var(--p));grid-template-rows:repeat(var(--h),var(--p));gap:2px;--p:17px}
 .mini-cell{display:grid;place-items:center;background:var(--face);border:1px solid var(--edge);box-shadow:inset 0 -2px var(--edge);color:var(--digit);border-radius:4px;font:900 10px ui-monospace,monospace}
-.tray-actions{margin-top:11px}
-.tray-actions .soft{width:100%;min-height:44px}
+.tray-actions{display:flex;gap:8px;margin-bottom:11px}
+.tray-actions button{flex:1;min-height:44px}
+.tray-actions #rotate{flex:1.4}
+#rotate:disabled{background:#eee7f4;border-color:#eee7f4;color:#6a5978}
 .guide{margin-top:13px;border:1px solid #e8dded;border-radius:16px;padding:13px 14px;background:#f2eaf6;color:#5d486e}
 .guide strong{display:flex;align-items:center;gap:6px;color:#5d3280;font-size:12px}
 .guide strong svg{width:15px;height:15px}
@@ -129,7 +129,7 @@ dialog li+li{margin-top:6px}
 .dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:18px}
 button[hidden], [hidden]{display:none!important}
 @media(max-width:900px){.shell{width:calc(100% - 38px)}.stage{--tile:clamp(30px,5.2vw,49px)}.tray-panel,.board-panel{padding:14px}.tray{gap:6px}.piece-card{height:86px}.mini{--p:15px}.drag-ghost .mini{--p:var(--drag-tile)}}
-@media(max-width:710px){.shell{width:min(560px,calc(100% - 28px))}.top{height:62px}.intro{margin:24px 0 16px}.issue{display:none}.game{grid-template-columns:1fr;gap:12px}.stage{--tile:clamp(29px,calc((100vw - 93px)/8),47px);min-height:0;padding:24px 7px}.tray{grid-template-columns:repeat(3,minmax(0,1fr))}.piece-card{height:76px}.tray-panel .panel-head{margin-bottom:11px}.tray-actions{margin-top:10px}.guide{margin-top:10px}.intro p{font-size:13px}.level{padding:7px 6px;gap:5px;min-height:46px}.level-no{width:23px;height:25px;font-size:11px}.level strong{font-size:11px}.level small{font-size:9px}.level .level-check{display:none}.levels{gap:5px;margin-bottom:12px}}
+@media(max-width:710px){.shell{width:min(560px,calc(100% - 28px))}.top{height:62px}.intro{margin:24px 0 16px}.issue{display:none}.game{grid-template-columns:1fr;gap:12px}.stage{--tile:clamp(29px,calc((100vw - 93px)/8),47px);min-height:0;padding:24px 7px}.tray{grid-template-columns:repeat(3,minmax(0,1fr))}.piece-card{height:76px}.tray-panel .panel-head{margin-bottom:11px}.guide{margin-top:10px}.intro p{font-size:13px}.level{padding:7px 6px;gap:5px;min-height:46px}.level-no{width:23px;height:25px;font-size:11px}.level strong{font-size:11px}.level small{font-size:9px}.level .level-check{display:none}.levels{gap:5px;margin-bottom:12px}}
 @media(max-width:380px){.board-panel,.tray-panel{padding:10px}.stage{--tile:clamp(25px,calc((100vw - 75px)/8),38px)}.board-panel .panel-head{gap:7px}.board-panel h2{font-size:16px}.stats{gap:8px}.restart-button{padding-inline:7px}.tools{gap:5px}.soft,.icon-button{padding-inline:6px}.level{padding-inline:4px}.level strong{font-size:10px}.level small{font-size:8px}}
 </style>
 </head>
@@ -170,7 +170,6 @@ button[hidden], [hidden]{display:none!important}
       </div>
       <div class="board-controls">
         <div class="tools" role="group" aria-label="棋盘操作">
-          <button id="rotate" class="solid" title="顺时针旋转 90°（R）" disabled><svg aria-hidden="true"><use href="#i-rotate"/></svg>旋转拼块</button>
           <button id="undo" class="soft" disabled><svg aria-hidden="true"><use href="#i-undo"/></svg>撤销</button>
           <button id="hint" class="soft"><svg aria-hidden="true"><use href="#i-hint"/></svg>提示</button>
         </div>
@@ -179,10 +178,11 @@ button[hidden], [hidden]{display:none!important}
     </section>
     <aside class="panel tray-panel" aria-labelledby="tray-title">
       <div class="panel-head"><div><span class="overline">TILE TRAY</span><h2 id="tray-title">拼块盒</h2></div><span class="piece-count" id="piece-count"></span></div>
-      <div class="tray" id="tray" role="group" aria-label="选择拼块"></div>
-      <div class="tray-actions">
+      <div class="tray-actions" role="group" aria-label="拼块操作">
+        <button id="rotate" class="solid" title="顺时针旋转 90°（R）" disabled><svg aria-hidden="true"><use href="#i-rotate"/></svg>旋转拼块</button>
         <button class="soft" id="remove" disabled><svg aria-hidden="true"><use href="#i-return"/></svg>收回拼块</button>
       </div>
+      <div class="tray" id="tray" role="group" aria-label="选择拼块"></div>
       <div class="guide"><strong><svg aria-hidden="true"><use href="#i-spark"/></svg> 拼图小秘诀</strong><p>棋盘上的数字只能由同号拼块覆盖。选中拼块后，可以按 <kbd>R</kbd> 旋转。</p></div>
     </aside>
   </div>
@@ -190,7 +190,7 @@ button[hidden], [hidden]{display:none!important}
 </main>
 <dialog id="how" aria-labelledby="how-title">
   <div class="dialog-head"><div><span class="overline">HOW TO PLAY</span><h2 id="how-title">怎么玩？</h2></div><button class="icon-button" data-close="how" aria-label="关闭玩法"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <ol><li>选中一个拼块，再点棋盘放下；也可以直接拖动拼块。</li><li>棋盘上带数字的格子，只能用同号拼块覆盖。拼块之间不能重叠。</li><li>选中后可旋转。已放下的拼块可以重新移动，也能收回拼块盒。</li><li>用完所有拼块，填满棋盘，即可过关。</li></ol>
+  <ol><li>选中一个拼块，再点棋盘放下；也可以直接拖动拼块。</li><li>棋盘上带数字的格子，只能用同号拼块覆盖。拼块之间不能重叠。</li><li>选中拼块后，在拼块盒点「旋转拼块」调整朝向，再点棋盘放置。已放下的拼块可以重新移动或收回。</li><li>用完所有拼块，填满棋盘，即可过关。</li></ol>
   <div class="dialog-actions"><button class="solid" data-close="how">开始拼图</button></div>
 </dialog>
 <dialog id="restart" aria-labelledby="restart-title" aria-describedby="restart-description">
@@ -562,7 +562,9 @@ $('rotate').addEventListener('click',() => {
   if(!selected||complete()) return;
   state().angles[selected-1]=(state().angles[selected-1]+1)%4;
   hintPlacement=null;
-  save();message('已顺时针旋转 90°。');render();
+  save();
+  message(selected + ' 号已顺时针旋转 90°。' + (state().placed[selected] ? '点棋盘重新放置。' : '点棋盘放置。'));
+  render();
 });
 $('remove').addEventListener('click',() => {
   if(!selected||!state().placed[selected]||complete()) return;
